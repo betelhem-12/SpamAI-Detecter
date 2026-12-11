@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # SpamGuard AI
 
 AI-powered spam detection web app (React + Vite frontend, Django + DRF backend) with a real scikit-learn ML pipeline (TF-IDF + trained classifiers).
@@ -108,3 +109,6 @@ npm test
 ## Legacy
 
 Earlier Streamlit prototype files may exist in git history; the active app is the Django + React stack above.
+=======
+# SpamAI-Detecter
+>>>>>>> cbfcb5fc55a378c400cf3391154566abbe5a39d2
