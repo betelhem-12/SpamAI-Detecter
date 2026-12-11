@@ -1,0 +1,61 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+.venv/
+ENV/
+env/
+*.egg-info/
+dist/
+build/
+
+# Django
+backend/db.sqlite3
+backend/*.sqlite3
+*.log
+local_settings.py
+
+# Env
+.env
+.env.local
+backend/.env
+frontend/.env
+
+# Node / Vite
+node_modules/
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Uploads / data artifacts (keep structure via .gitkeep where needed)
+backend/media/
+backend/uploads/
+data/*.csv
+data/*.zip
+data/*.txt
+!data/README.md
+
+# ML artifacts (do not commit large model files by default)
+models/*.joblib
+models/*.pkl
+models/metadata.json
+!models/.gitkeep
+
+# Coverage / tests
+.coverage
+htmlcov/
+.pytest_cache/
+.junitxml

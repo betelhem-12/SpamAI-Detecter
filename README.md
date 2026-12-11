@@ -1,122 +1,110 @@
-# 🛡️ SpamGuard AI – Intelligent Spam Message Detector
+# SpamGuard AI
 
-SpamGuard AI is a machine-learning-powered web application that identifies whether a text message is **Spam** or **Ham (Legitimate)**.
+AI-powered spam detection web app (React + Vite frontend, Django + DRF backend) with a real scikit-learn ML pipeline (TF-IDF + trained classifiers).
 
-Built with Python, Streamlit, and Scikit-learn, the application uses the Naive Bayes algorithm to analyze messages and estimate the probability that a message is spam.
+## Features (current)
 
-## ✨ Features
+- **Spam Detection API**: `POST /api/detect/` returns real model predictions (label, probabilities, confidence, explanation when available). No fake/hardcoded results.
+- **Model training** (admin): compare MultinomialNB, LogisticRegression, Calibrated LinearSVM; select best by CV macro F1; save artifacts under `models/`.
+- **History, dashboard, analytics, model performance** endpoints backed by the database and saved metadata.
+- **Dataset upload/validation/training** via admin APIs (UCI SMS format).
 
-- 🤖 **Machine Learning:** Uses the Multinomial Naive Bayes classification algorithm.
-- 📝 **Message Detection:** Accepts text messages for spam detection.
-- 📊 **Probability Estimation:** Displays the estimated spam probability.
-- ⚡ **Instant Prediction:** Analyzes messages and returns results.
-- 🖥️ **Interactive Interface:** Built using Streamlit.
-- 🔍 **Text Processing:** Uses CountVectorizer to transform messages into numerical features.
+## Repo layout (high level)
 
-## 🛠️ Technologies Used
-
-| Technology | Purpose |
-|---|---|
-| Python | Main programming language |
-| Streamlit | Web application interface |
-| Scikit-learn | Machine learning |
-| CountVectorizer | Text feature extraction |
-| MultinomialNB | Spam classification |
-| Git & GitHub | Version control and project hosting |
-
-## 📂 Project Structure
-
-```text
-SpamGuard-AI/
-│
-├── app.py
-├── spam_model.py
-├── requirements.txt
-└── README.md
+```
+backend/        Django + DRF API
+frontend/       Vite + React (JS)
+data/           Local datasets (gitignored files) — see data/README.md
+models/         Saved model artifacts (gitignored *.joblib)
 ```
 
-### File Descriptions
+## Prerequisites
 
-- `app.py`: Creates the Streamlit user interface and displays prediction results.
-- `spam_model.py`: Contains the training messages, machine-learning pipeline, and prediction function.
-- `requirements.txt`: Lists the Python dependencies.
-- `README.md`: Provides project documentation.
+- Python 3.10+ recommended (project tested in practice with modern Python)
+- Node.js 18+ recommended
 
-## ⚙️ Installation and Setup
-
-### 1. Clone the repository
+## Backend setup
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/SpamGuard-AI.git
-```
-
-### 2. Navigate into the project folder
-
-```bash
-cd SpamGuard-AI
-```
-
-### 3. Create a virtual environment (recommended)
-
-```bash
-python -m venv venv
-```
-
-Activate it on Windows:
-
-```bash
-venv\Scripts\activate
-```
-
-### 4. Install dependencies
-
-```bash
+cd backend
+python -m venv .venv
+# Windows: .venv\Scripts\activate
+# macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt
+cp .env.example .env   # then edit DJANGO_SECRET_KEY etc.
+python manage.py migrate
+python manage.py createsuperuser
+python manage.py runserver
 ```
 
-### 5. Run the application
+Backend default: `http://localhost:8000`
+
+### Key env vars (`backend/.env`)
+
+- `DJANGO_SECRET_KEY`, `DJANGO_DEBUG`, `DJANGO_ALLOWED_HOSTS`
+- `CORS_ALLOWED_ORIGINS` (e.g. `http://localhost:5173`)
+- `MODEL_ARTIFACT_DIR` (default `../models` from backend)
+- `UPLOAD_DATA_DIR`
+
+## Frontend setup
 
 ```bash
-streamlit run app.py
+cd frontend
+npm install
+cp .env.example .env   # set VITE_API_BASE_URL if needed
+npm run dev
 ```
 
-The application will open in your browser.
+Frontend default: `http://localhost:5173`
 
-## 🧠 How It Works
+## Train the model (UCI SMS Spam Collection)
 
-SpamGuard AI follows a machine-learning pipeline:
+1. Download: https://archive.ics.uci.edu/static/public/228/sms+spam+collection.zip and extract `SMSSpamCollection` (tab-separated `label\tmessage`, often latin-1).
+2. From `backend/`:
 
-1. **Data Collection:** Uses labeled examples of spam and legitimate messages.
-2. **Text Vectorization:** CountVectorizer converts text messages into numerical features.
-3. **Model Training:** Multinomial Naive Bayes learns patterns from the labeled messages.
-4. **Prediction:** The trained model classifies new messages as spam or ham.
-5. **Probability Estimation:** The application calculates the estimated probability of a message belonging to the spam category.
+```bash
+python manage.py train_model --dataset "C:\path\to\SMSSpamCollection"
+```
 
-## 🔬 Machine Learning Algorithm
+Or use the **Admin Login** + **Datasets** page in the UI (upload file, then train). Admin endpoints require a token from `POST /api/auth/token/`.
 
-The project uses **Multinomial Naive Bayes**, a probabilistic classification algorithm commonly used for text classification.
+## API (selected)
 
-The model is implemented using Scikit-learn's `make_pipeline()` function, combining CountVectorizer and MultinomialNB.
+- `GET /api/health/`
+- `POST /api/auth/token/` (admin login; returns token)
+- `POST /api/detect/` (public) — body `{ "message": "..." }`
+- `GET /api/model/status/`, `GET /api/model/performance/`
+- `GET /api/dashboard/`
+- `GET /api/dashboard/trends/` (query: `start_date`, `end_date`, `granularity=day|week|month`, `label=SPAM|NOT_SPAM`)
+- `GET /api/dashboard/trends/export/` (CSV export with same filters)
+- `GET /api/history/` (query: `page`, `page_size`, `label`, `search`, `ordering`) (+ delete/clear admin)
+- `POST /api/datasets/upload/`, `GET /api/datasets/`, `POST /api/datasets/train/` (admin)
 
-## 🚀 Future Improvements
+Interactive API docs (when backend is running): `http://localhost:8000/api/docs/` (Swagger UI), `http://localhost:8000/api/redoc/`, schema at `/api/schema/`.
 
-- Expand the training dataset with real-world examples.
-- Improve model accuracy through evaluation and testing.
-- Add message history.
-- Improve the user interface and animations.
-- Add support for different languages.
-- Deploy the application online.
+## Testing
 
-## ⚠️ Current Limitations
+**Backend (Django):**
+```bash
+cd backend
+pip install -r requirements.txt
+python manage.py migrate
+python manage.py test
+```
 
-This is an educational machine-learning prototype trained on a small sample dataset. Its predictions are not guaranteed to be accurate for all real-world messages. A larger, representative dataset and proper model evaluation are needed before practical deployment.
+**Frontend (Vitest):**
+```bash
+cd frontend
+npm install
+npm test
+```
 
-## 👩‍💻 Author
+## Notes
 
-**Yayneabeba Emshaw**
+- **No fake predictions or fabricated metrics.** If no model is trained, `POST /api/detect/` returns `503` with `MODEL_UNAVAILABLE`.
+- Probabilities/confidence are model estimates; the UI states they are not guarantees.
+- See `data/README.md` for dataset notes.
 
-Software Engineering Student | Aspiring AI Engineer
+## Legacy
 
-## 📄 License
-
-This project is currently available for educational and learning purposes.
+Earlier Streamlit prototype files may exist in git history; the active app is the Django + React stack above.
